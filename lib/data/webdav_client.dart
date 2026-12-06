@@ -310,8 +310,13 @@ class WebDavClient {
     }
   }
 
+  /// 给测试用的入口：各平台 errno 不一样（macOS/iOS 是 BSD 的 61，Linux 是 111，
+  /// Windows 是 10061），构造一个 SocketException 就能验证各分支的文案。
+  static String describeSocketError(SocketException e, Uri uri) =>
+      _socketHint(e, uri);
+
   /// 把 SocketException 翻译成「下一步该改什么」
-  String _socketHint(SocketException e, Uri uri) {
+  static String _socketHint(SocketException e, Uri uri) {
     final target = '${uri.host}:${uri.port}';
     final msg = e.message;
 
@@ -320,22 +325,28 @@ class WebDavClient {
           '如果填的是 nas.local 这类主机名，换成 IP 地址（在路由器后台能看到）。';
     }
 
-    // Android / iOS / Linux 用 errno，Windows 用 WSA 错误码
+    // Linux/Android 用 errno，macOS/iOS 是 BSD 的 errno（数值不一样！），
+    // Windows 用 WSA 错误码。漏掉 BSD 那组，真机上就会甩一句
+    // 「Connection refused」给用户，而不是告诉他去查端口。
     final code = e.osError?.errorCode;
     switch (code) {
-      case 111: // ECONNREFUSED
-      case 10061: // WSAECONNREFUSED
+      case 61: // ECONNREFUSED（macOS / iOS / BSD）
+      case 111: // ECONNREFUSED（Linux / Android）
+      case 10061: // WSAECONNREFUSED（Windows）
         return '服务器拒绝连接（$target）。\n'
             '① 端口写错了？群晖 / 威联通是 5005(http)、5006(https)，Alist 默认 5244；\n'
             '② NAS 上 WebDAV 服务没启动？群晖要在「套件中心」装 WebDAV Server 并启用；\n'
             '③ 协议写错了？试试把 http 换成 https（或反过来）。';
-      case 110: // ETIMEDOUT
-      case 113: // EHOSTUNREACH
-      case 10060: // WSAETIMEDOUT
+      case 60: // ETIMEDOUT（macOS / iOS / BSD）
+      case 110: // ETIMEDOUT（Linux / Android）
+      case 113: // EHOSTUNREACH（Linux / Android）
+      case 65: // EHOSTUNREACH（macOS / iOS / BSD）
+      case 10060: // WSAETIMEDOUT（Windows）
         return '网络不通（$target）。\n'
             '手机和 NAS 要在同一个 Wi-Fi 下；路由器如果开了「AP 隔离」也会连不上。';
-      case 101: // ENETUNREACH
-      case 10051: // WSAENETUNREACH
+      case 51: // ENETUNREACH（macOS / iOS / BSD）
+      case 101: // ENETUNREACH（Linux / Android）
+      case 10051: // WSAENETUNREACH（Windows）
         return '网络不可达（$target）。检查手机连的是不是那个局域网。';
     }
     return '连不上 $target：${e.osError?.message ?? msg}';

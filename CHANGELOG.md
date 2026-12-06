@@ -22,6 +22,7 @@ iOS 打包（不涉及 App 代码改动）
 
 变更
 - 杜比视界探测挪到首帧出来之后再做，避免 3MB 读流和起播缓冲抢带宽。
+- 修复 macOS / iOS 上连不上服务器时提示不对：`ECONNREFUSED` 在 BSD 是 errno 61（Linux 是 111），之前只认 111，用户看到的是「Connection refused」而不是「端口可能写错」。60 / 65 / 51 三个 BSD errno 一并补上。
 
 已知限制
 - 打包的 libmpv 编译参数含 `-Dlibplacebo=disabled`，没有 `vo=gpu-next`，解不了 DV 动态元数据。P5 片源颜色会偏，这是内核层面的限制。

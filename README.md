@@ -226,7 +226,7 @@ lib/
 | 项目 | 结果 |
 | --- | --- |
 | `flutter analyze` | No issues found |
-| `flutter test` | 62 个离线单测（10 解析 + 10 诊断回归 + 26 画质解析 + 16 杜比视界解析）全通过；10 个真机自检在没配 `WEBDAV_TEST_URL` 时自动跳过，不会让 CI 变红 |
+| `flutter test` | 63 个离线单测（10 解析 + 11 诊断回归 + 26 画质解析 + 16 杜比视界解析）全通过；10 个真机自检在没配 `WEBDAV_TEST_URL` 时自动跳过，不会让 CI 变红 |
 | `flutter build linux --release` | 构建通过 |
 | 端到端联调 | 起本地 WebDAV 服务（匿名 + Basic 认证两套）→ 添加服务器 → 测试连接成功 → 浏览中文目录 → 播放测试片 → 外挂字幕自动挂载 → 进度落盘 → 「继续观看」显示 57% |
 | 中文子路径 | baseUrl 填 `http://IP:8080/%E7%94%B5%E5%BD%B1` 能正常列目录并播放 |

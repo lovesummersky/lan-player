@@ -142,6 +142,21 @@ void main() {
     );
   });
 
+  test('macOS / iOS 的 BSD errno 61 也要给出端口提示', () {
+    // GitHub 的 macOS runner 上真实踩到过：BSD 的 ECONNREFUSED 是 61，
+    // 只认 Linux 的 111 就会退化成「Connection refused」，用户不知道该改什么。
+    const e = SocketException(
+      'Connection refused',
+      osError: OSError('Connection refused', 61),
+    );
+    final hint = WebDavClient.describeSocketError(
+      e,
+      Uri.parse('http://127.0.0.1:5005'),
+    );
+    expect(hint, contains('5005'));
+    expect(hint, contains('端口'));
+  });
+
   test('端口没开时要提示端口可能写错，而不是甩一串英文异常', () async {
     // 先占一个端口再关掉，保证这个端口确实没人监听
     final probe = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
