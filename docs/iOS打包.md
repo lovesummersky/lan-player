@@ -113,7 +113,7 @@ MacinCloud、MacStadium、AWS EC2 Mac 实例都行，按小时计费。流程和
 | **杜比视界** | iOS 侧和 Android 一样：**能识别 profile，P7 / P8 按 HDR10 兼容层正确播放，P5 偏色**。原因同 Android——media_kit 用的 libmpv 没编 libplacebo，解不了动态元数据。见 [杜比视界.md](杜比视界.md) |
 | **后台播放** | 没开 `UIBackgroundModes`，锁屏 / 切后台会暂停。想开的话在 `Info.plist` 加 `UIBackgroundModes → audio`，但上架审核会问用途 |
 | **屏幕方向** | iPhone 竖屏 + 左右横屏；iPad 四个方向都支持（iPad 多任务要求） |
-| **体积** | libmpv + ffmpeg 的 xcframework 下载约 20MB、解压约 61MB，其中真机 arm64 切片约 21MB；加上 Flutter 引擎，ipa 大致 **25–40MB**（跟 Android 版 30MB 是一个量级）。App Store 上限 4GB，完全够 |
+| **体积** | xcframework 下载约 20MB、解压约 61MB，其中真机 arm64 切片约 21MB。1.0.3 已实测打出来的 ipa 是 **14MB**（解压 39MB，含 `Mpv.framework`）。App Store 上限 4GB，完全够 |
 
 ---
 
