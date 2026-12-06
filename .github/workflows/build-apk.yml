@@ -16,8 +16,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # 必须钉版本：只写 channel: stable 会拉到最新 SDK（CI 上实测到 3.50.2），
+      # 那时 package:flutter/material.dart 已被标记 deprecated，analyze 直接退出 1。
+      # 和 iOS workflow、本地 SDK 保持一致。
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: 3.35.4
           channel: stable
           cache: true
 
