@@ -125,6 +125,7 @@ MacinCloud、MacStadium、AWS EC2 Mac 实例都行，按小时计费。流程和
 | `platform :ios, '12.0' is not compatible with media_kit...` | Podfile 里 `platform :ios, '13.0'` 被注释掉了。本仓库的 `ios/Podfile` 已经写死 13.0，别删 |
 | `Signing for "Runner" requires a development team` | Xcode 里没选 Team，见路线 A 第 2 步 |
 | `Could not build module 'Flutter'` | `ios/Flutter/Generated.xcconfig` 是旧的。`rm -rf ios/Flutter/Generated.xcconfig ios/Pods && flutter pub get && cd ios && pod install` |
+| `Cannot find type 'FlutterSceneLifeCycleDelegate'` / `no member 'addSceneDelegate'` | `volume_controller` ≥3.4.2 用了 Flutter 3.36+ 的 Scene API，和本工程的 Flutter 3.35.4 不兼容。`pubspec.yaml` 里已用 `dependency_overrides` 钉到 3.4.1，别删那几行 |
 | `pod install` 卡在下载 libmpv | 从 GitHub Releases 拉 ~20MB，国内网络容易断。挂代理，或重跑几次（有缓存会续） |
 | 装完点开闪退 | 免费账号签名过期（7 天），重签；或设备没在描述文件里登记 |
 | 列表出不来，但浏览器能访问 NAS | 本地网络权限被拒了，去设置里打开 |
