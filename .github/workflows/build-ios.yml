@@ -1,0 +1,62 @@
+name: Build IPA
+
+# 在 GitHub 的 macOS 机器上出未签名 ipa。
+# 未签名包不能直接装，需要用 Sideloadly / AltStore 用自己的 Apple ID 重签一次。
+# 没有 Apple 开发者账号也能走这条路（免费 Apple ID 签出来的有效期 7 天）。
+#
+# 注意：私有仓库的 macOS 机器按 10 倍时长计费，公开仓库免费。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.4
+          channel: stable
+          cache: true
+
+      - name: Show toolchain
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze & test
+        run: |
+          flutter analyze
+          # 只跑离线单测；webdav_live_test.dart 需要真实 NAS，CI 里没有
+          flutter test test/dolby_vision_test.dart test/video_info_test.dart \
+                       test/webdav_client_unit_test.dart test/webdav_parser_test.dart
+
+      - name: Build (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package ipa
+        run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          mkdir -p build/ios/iphoneos/Payload dist
+          cp -R build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
+          cd build/ios/iphoneos
+          zip -qry "$GITHUB_WORKSPACE/dist/LANPlayer-${VERSION}-ios-unsigned.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lan-player-ipa
+          path: dist/*.ipa
+          retention-days: 30

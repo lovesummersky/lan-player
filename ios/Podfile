@@ -1,0 +1,58 @@
+# iOS 依赖清单。
+#
+# 这个文件本来是 `flutter build ios` 首次运行时自动生成的，这里直接写死，是为了
+# 把 `platform :ios` 显式钉在 13.0：
+#   - Flutter 3.35 的最低支持就是 13.0；
+#   - media_kit 的 libmpv xcframework 也是按 13.0 编的；
+#   - 官方模板里这行是注释状态，CocoaPods 会自己去工程里推断版本，
+#     显式写出来能少一类「某台机器上推断出别的版本」的玄学问题。
+# 想回到「让 Flutter 自己生成」也行：删掉本文件再跑一次 flutter build ios。
+
+platform :ios, '13.0'
+
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+
+    target.build_configurations.each do |config|
+      # 部分插件（shared_preferences / path_provider）的 podspec 还写着 9.0，
+      # 会拉低整个工程的部署版本，这里统一抬到 13.0。
+      # EXCLUDED_ARCHS 不用管：podhelper 已经设了 $(inherited) i386。
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+    end
+  end
+end
